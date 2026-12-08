@@ -1,0 +1,17 @@
+version: 0.2
+
+env:
+  variables:
+    ECR: 035262716179.dkr.ecr.us-east-2.amazonaws.com
+
+phases:
+  pre_build:
+    commands:
+      - aws ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin $ECR
+  build:
+    commands:
+      - docker build -f dockerfile.prod -t $ECR/image-registry/auth-ms:latest .
+  post_build:
+    commands:
+      - '[ "$CODEBUILD_BUILD_SUCCEEDING" = "1" ] || exit 1'
+      - docker push $ECR/image-registry/auth-ms:latest
